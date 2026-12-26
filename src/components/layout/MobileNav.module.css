@@ -3,14 +3,14 @@
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: 10px;
     right: 10px;
-    height: 72px;
-    background: var(--background-card);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    height: 68px;
+    background: color-mix(in srgb, var(--background-card) 96%, var(--background));
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
     border: 1px solid var(--border);
-    border-radius: 22px;
+    border-radius: 20px;
     z-index: 999;
-    box-shadow: var(--card-shadow-hover);
+    box-shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.32), 0 4px 14px rgba(15, 23, 42, 0.06);
     display: none;
     overflow: hidden;
     transition: all var(--transition-smooth);
@@ -29,19 +29,19 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 1px;
     min-width: 0;
     height: 100%;
     padding: 4px 2px;
     position: relative;
     cursor: pointer;
     text-decoration: none;
-    border-radius: 15px;
+    border-radius: 14px;
     transition: background var(--transition-fast);
 }
 
 .navItem.active {
-    background: var(--secondary);
+    background: color-mix(in srgb, var(--primary) 9%, var(--secondary));
 }
 
 .navItem:focus-visible {
@@ -85,7 +85,14 @@
 }
 
 .activeIndicator {
-    display: none;
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 16px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--primary);
+    transform: translateX(-50%);
 }
 
 .safeAreaSpacer {

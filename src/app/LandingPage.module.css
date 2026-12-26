@@ -711,10 +711,11 @@
     .container {
         padding: 0;
         background: var(--background);
-        overflow-y: auto;
+        overflow: visible;
         position: relative;
         height: auto;
-        min-height: 100vh;
+        min-height: 100dvh;
+        align-items: flex-start;
     }
 
     .content {
@@ -722,7 +723,7 @@
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
-        min-height: 100vh;
+        min-height: 100dvh;
     }
 
     .loginSection {

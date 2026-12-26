@@ -4,23 +4,23 @@
     left: calc(var(--sidebar-width, 256px) + 18px);
     right: 18px;
     height: var(--header-height, 64px);
-    background: var(--background-card);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    background: color-mix(in srgb, var(--background-card) 94%, var(--background));
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 20px;
     z-index: 850;
     border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: var(--card-shadow);
+    border-radius: 17px;
+    box-shadow: 0 12px 34px -24px rgba(15, 23, 42, 0.28), 0 3px 12px rgba(15, 23, 42, 0.04);
     transition: left var(--transition-smooth), background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .scrolled {
     background: var(--background-card);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 14px 34px -22px rgba(15, 23, 42, 0.32);
 }
 
 .leftSection {
@@ -35,7 +35,7 @@
     gap: 10px;
     min-height: 40px;
     padding: 0 12px;
-    border-radius: 12px;
+    border-radius: 13px;
     background: var(--background-elevated);
     border: 1px solid var(--border);
     color: var(--foreground-muted);
@@ -85,7 +85,7 @@
     height: 40px;
     padding: 0;
     color: var(--foreground);
-    border-radius: 12px;
+    border-radius: 13px;
     background: var(--secondary);
     border: 1px solid var(--border);
     cursor: pointer;
@@ -217,9 +217,9 @@
         left: 0;
         right: 0;
         top: 0;
-        padding: 0 16px;
-        height: 60px;
-        border-radius: 0 0 16px 16px;
+        padding: env(safe-area-inset-top, 0px) 16px 0;
+        height: calc(60px + env(safe-area-inset-top, 0px));
+        border-radius: 0 0 18px 18px;
         border-top: 0;
     }
 

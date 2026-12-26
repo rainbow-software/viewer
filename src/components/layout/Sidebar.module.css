@@ -5,22 +5,22 @@
     bottom: 16px;
     width: var(--sidebar-width, 256px);
     height: auto;
-    background: var(--background-card);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    background: color-mix(in srgb, var(--background-card) 94%, var(--background));
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
     border: 1px solid var(--border);
-    border-radius: 24px;
+    border-radius: 22px;
     display: flex;
     flex-direction: column;
     padding: 24px 16px 16px;
     z-index: 900;
     transition: width var(--transition-smooth), transform var(--transition-smooth);
-    box-shadow: var(--card-shadow);
+    box-shadow: 0 16px 40px -24px rgba(15, 23, 42, 0.28), 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
 /* Brand Logo Section */
 .logoSection {
-    padding: 4px 8px 28px;
+    padding: 4px 8px 24px;
 }
 
 .logoLink {
@@ -32,15 +32,22 @@
     letter-spacing: -0.03em;
 }
 
+.logoLink:focus-visible,
+.navItem:focus-visible,
+.userProfileCard:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
 .logoIcon {
     width: 42px;
     height: 42px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #101828 0%, #4f46e5 45%, #ec4899 100%);
+    border-radius: 13px;
+    background: var(--ig-gradient);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 12px 24px rgba(91, 108, 255, 0.2);
+    box-shadow: 0 8px 18px var(--primary-glow);
     flex-shrink: 0;
     border: 1px solid rgba(255,255,255,0.3);
 }
@@ -75,8 +82,13 @@
     margin-bottom: 16px;
 }
 
+.navGroup:not(:last-child) {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
 .groupLabel {
-    padding: 0 13px 7px;
+    padding: 0 13px 8px;
     color: var(--foreground-muted);
     font-size: 10px;
     font-weight: 800;
@@ -93,8 +105,8 @@
     display: flex;
     align-items: center;
     gap: 13px;
-    padding: 11px 12px;
-    border-radius: 12px;
+    padding: 10px 12px;
+    border-radius: 13px;
     color: var(--foreground-muted);
     text-decoration: none;
     font-size: 15px;
@@ -118,9 +130,9 @@
 .activePill {
     position: absolute;
     inset: 0;
-    background: var(--secondary);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    background: color-mix(in srgb, var(--primary) 9%, var(--secondary));
+    border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+    border-radius: 13px;
     z-index: -1;
     box-shadow: inset 3px 0 0 var(--primary);
 }
@@ -185,7 +197,7 @@
 /* Bottom Section */
 .bottomSection {
     padding-top: 16px;
-    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    border-top: 1px solid var(--border);
     display: flex;
     flex-direction: column;
     gap: 12px;
