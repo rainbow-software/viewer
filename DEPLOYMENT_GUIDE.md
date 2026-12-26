@@ -43,6 +43,8 @@ postgresql://user:password@ep-cool-project.region.neon.tech/viewer?sslmode=requi
    - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_S3_BUCKET_NAME` (for media uploads).
 5. Click **"Deploy"**.
 
+To use Supabase Storage instead of S3, set `MEDIA_STORAGE_PROVIDER=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and `SUPABASE_STORAGE_BUCKET`. Create the bucket in Supabase first and make it public, since the app serves uploaded media from public URLs. Keep the secret key server-side; never prefix it with `NEXT_PUBLIC_`. S3 remains the default when `MEDIA_STORAGE_PROVIDER` is unset.
+
 ### 3. Initialize Database Schema
 From your local terminal, push the schema to your remote cloud database:
 ```bash

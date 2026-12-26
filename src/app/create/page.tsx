@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { createPost } from '@/app/actions';
 import Image from 'next/image';
 import { compressImage, compressVideo } from '@/lib/compression';
+import { uploadMediaFile } from '@/lib/media-upload';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { Camera as CameraIcon } from 'lucide-react';
@@ -124,38 +125,8 @@ const CreatePostPage = () => {
                         fileToUpload = await compressVideo(item.file);
                     }
 
-                    const res = await fetch('/api/uploads', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ fileName: fileToUpload.name, contentType: fileToUpload.type })
-                    });
-
-                    const data = await res.json();
-
-                    if (!res.ok || data.error) {
-                        console.warn('S3 Setup missing or failed, falling back to local upload logic.');
-                        const localData = new FormData();
-                        localData.append('file', fileToUpload);
-
-                        const localRes = await fetch('/api/uploads', {
-                            method: 'POST',
-                            body: localData // Uses multipart/form-data automatically
-                        });
-
-                        if (!localRes.ok) throw new Error('Local fallback upload failed');
-                        const localJson = await localRes.json();
-                        formData.append(`media-${i}`, localJson.publicUrl);
-                    } else {
-                        // Regular S3 upload
-                        const putRes = await fetch(data.uploadUrl, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': fileToUpload.type },
-                            body: fileToUpload
-                        });
-
-                        if (!putRes.ok) throw new Error(`Upload failed for item ${i}`);
-                        formData.append(`media-${i}`, data.publicUrl);
-                    }
+                    const publicUrl = await uploadMediaFile(fileToUpload);
+                    formData.append(`media-${i}`, publicUrl);
                 } else {
                     formData.append(`media-${i}`, item.url);
                 }

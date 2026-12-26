@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { updateUserSettings } from '@/app/actions';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher';
 import { CheckCircle2, Globe2, Loader2, LockKeyhole, UserRound } from 'lucide-react';
+import { uploadMediaFile } from '@/lib/media-upload';
 
 import { User } from './page';
 
@@ -30,16 +31,8 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ user, setUser }) => {
 
         try {
             setIsLoading(true);
-            const formData = new FormData();
-            formData.append('file', file);
-            const uploadResponse = await fetch('/api/uploads', { method: 'POST', body: formData });
-            const uploadData = await uploadResponse.json();
-
-            if (!uploadResponse.ok || !uploadData.publicUrl) {
-                throw new Error('Cover photo upload failed.');
-            }
-
-            setFormData(prev => ({ ...prev, coverPhoto: uploadData.publicUrl }));
+            const publicUrl = await uploadMediaFile(file);
+            setFormData(prev => ({ ...prev, coverPhoto: publicUrl }));
             setMessage('Cover photo uploaded. Save changes to publish it.');
         } catch (error) {
             setMessage((error as Error).message);

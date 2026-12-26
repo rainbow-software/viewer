@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Camera, Globe, ShieldCheck } from 'lucide-react';
 import styles from './EditProfileModal.module.css';
 import Image from 'next/image';
+import { uploadMediaFile } from '@/lib/media-upload';
 
 interface EditProfileModalProps {
     isOpen: boolean;
@@ -42,51 +43,9 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onClose, in
     const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
     const uploadAvatar = async (file: File) => {
-        const contentType = file.type || 'image/jpeg';
-
         try {
             setIsUploadingAvatar(true);
-
-            const presignResponse = await fetch('/api/uploads', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ fileName: file.name, contentType })
-            });
-
-            if (presignResponse.ok) {
-                const presignData = await presignResponse.json();
-
-                if (presignData.uploadUrl && presignData.publicUrl) {
-                    const uploadResponse = await fetch(presignData.uploadUrl, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': contentType },
-                        body: file
-                    });
-
-                    if (uploadResponse.ok) {
-                        return presignData.publicUrl;
-                    }
-                }
-            }
-
-            const formData = new FormData();
-            formData.append('file', file);
-
-            const fallbackResponse = await fetch('/api/uploads', {
-                method: 'POST',
-                body: formData
-            });
-
-            if (!fallbackResponse.ok) {
-                throw new Error('Profile image upload failed.');
-            }
-
-            const fallbackData = await fallbackResponse.json();
-            if (!fallbackData.publicUrl) {
-                throw new Error('No profile image URL returned from storage.');
-            }
-
-            return fallbackData.publicUrl;
+            return await uploadMediaFile(file);
         } catch (error) {
             console.error('Avatar upload error:', error);
             throw error;

@@ -1,15 +1,34 @@
 import { NextResponse } from 'next/server';
 import { getPresignedUploadUrl } from '@/lib/s3';
+import { getSession } from '@/lib/auth';
+import { getSupabaseStorage, sanitizeStorageFileName } from '@/lib/supabase-storage';
+import { randomUUID } from 'node:crypto';
 import { writeFile } from 'fs/promises';
 import { join } from 'path';
 
 export async function POST(request: Request) {
+    const provider = process.env.MEDIA_STORAGE_PROVIDER || 's3';
+
     try {
+        if (provider !== 's3' && provider !== 'supabase') {
+            return NextResponse.json(
+                { provider, error: `Unsupported media storage provider: ${provider}` },
+                { status: 500 }
+            );
+        }
+
         // We might be receiving JSON (presigned URL request for S3)
         // OR we might be receiving FormData (local upload fallback)
         const contentTypeHeader = request.headers.get('content-type') || '';
 
         if (contentTypeHeader.includes('multipart/form-data')) {
+            if (provider === 'supabase') {
+                return NextResponse.json(
+                    { provider, error: 'Supabase uploads must use the signed upload flow.' },
+                    { status: 400 }
+                );
+            }
+
             // --- LOCAL FILE UPLOAD FALLBACK ---
             const formData = await request.formData();
             const file = formData.get('file') as File | null;
@@ -41,12 +60,47 @@ export async function POST(request: Request) {
 
             return NextResponse.json({ publicUrl: `/uploads/${fileName}` });
         } else {
-            // --- S3 PRESIGNED URL GENERATION ---
+            // --- CLOUD STORAGE UPLOAD URL GENERATION ---
             const body = await request.json();
             const { fileName, contentType } = body;
 
-            if (!fileName || !contentType) {
-                return NextResponse.json({ error: 'fileName and contentType required' }, { status: 400 });
+            if (typeof fileName !== 'string' || !fileName || typeof contentType !== 'string' || !contentType) {
+                return NextResponse.json(
+                    { provider, error: 'fileName and contentType are required.' },
+                    { status: 400 }
+                );
+            }
+
+            if (provider === 'supabase') {
+                const user = await getSession();
+                if (!user) {
+                    return NextResponse.json({ provider, error: 'Authentication required.' }, { status: 401 });
+                }
+
+                if (!contentType.startsWith('image/') && !contentType.startsWith('video/')) {
+                    return NextResponse.json(
+                        { provider, error: 'Only image and video uploads are supported.' },
+                        { status: 400 }
+                    );
+                }
+
+                const { client, bucket } = getSupabaseStorage();
+                const safeFileName = sanitizeStorageFileName(fileName);
+                const path = `${user.id}/${randomUUID()}-${safeFileName}`;
+                const storage = client.storage.from(bucket);
+                const { data, error } = await storage.createSignedUploadUrl(path);
+
+                if (error) {
+                    throw error;
+                }
+
+                return NextResponse.json({
+                    provider,
+                    bucket,
+                    path: data.path,
+                    token: data.token,
+                    publicUrl: storage.getPublicUrl(data.path).data.publicUrl,
+                });
             }
 
             const { url, key } = await getPresignedUploadUrl(fileName, contentType);
@@ -60,14 +114,17 @@ export async function POST(request: Request) {
                 publicUrl = `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
             }
 
-            return NextResponse.json({ uploadUrl: url, key, publicUrl });
+            return NextResponse.json({ provider, uploadUrl: url, key, publicUrl });
         }
     } catch (err) {
         console.error('Upload URL error:', err);
-        return NextResponse.json({ error: 'Failed to create upload URL or upload file.' }, { status: 500 });
+        return NextResponse.json(
+            { provider, error: 'Failed to create upload URL or upload file.' },
+            { status: 500 }
+        );
     }
 }
 
 export async function GET() {
-    return NextResponse.json({ info: 'POST fileName & contentType to get presigned upload URL' });
+    return NextResponse.json({ info: 'POST fileName & contentType to request a media upload URL' });
 }

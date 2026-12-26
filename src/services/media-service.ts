@@ -1,4 +1,5 @@
 import { uploadToS3 } from '@/lib/s3';
+import { uploadToSupabaseStorage } from '@/lib/supabase-storage';
 
 export type MediaUploadResult = {
     url: string;
@@ -37,6 +38,15 @@ export const MediaService = {
         }
 
         const filename = `${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+
+        if (process.env.MEDIA_STORAGE_PROVIDER === 'supabase') {
+            const url = await uploadToSupabaseStorage(buffer, filename, mimeType);
+            return { url, type, mimeType };
+        }
+
+        if (process.env.MEDIA_STORAGE_PROVIDER && process.env.MEDIA_STORAGE_PROVIDER !== 's3') {
+            throw new Error(`Unsupported media storage provider: ${process.env.MEDIA_STORAGE_PROVIDER}`);
+        }
 
         // 1. Try S3 / CDN Upload
         try {
